@@ -6,7 +6,6 @@ services:
   ml-service:
     build:
       context: ./ml-service
-      network: host
       tags:
         - "nids-ml-service:v1.0.0"
         - "nids-ml-service:latest"
@@ -30,7 +29,6 @@ services:
   php-api:
     build:
       context: ./backend-php
-      network: host
       tags:
         - "nids-php-api:v1.0.0"
         - "nids-php-api:latest"
@@ -61,7 +59,6 @@ services:
   frontend:
     build:
       context: ./frontend
-      network: host
       tags:
         - "nids-frontend:v1.0.0"
         - "nids-frontend:latest"
