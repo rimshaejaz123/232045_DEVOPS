@@ -20,6 +20,9 @@ jobs:
         run: cp .env.example .env
 
       - name: Launch all services simultaneously
+        env:
+          COMPOSE_BAKE: "false"
+          BUILDX_BAKE_ENTITLEMENTS_FS: "0"
         run: docker compose up -d --build
 
       - name: Structure gate (required repository files)
