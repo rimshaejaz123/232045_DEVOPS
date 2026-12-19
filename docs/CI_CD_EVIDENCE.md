@@ -6,8 +6,12 @@ Paste green workflow run URLs and screenshots here before submission.
 
 | Workflow | Trigger paths | Jobs | Evidence link |
 |---|---|---|---|
-| `backend-ci.yml` | `backend-php/**` | Composer install → `php -l` → PHPStan level 5 → PHPUnit | *paste URL* |
-| `frontend-ci.yml` | `frontend/**` | `npm ci` → `tsc --noEmit` → Karma headless → prod build | *paste URL* |
+| `backend-ci.yml` | `backend-php/**` | Composer install → `php -l` → PHPStan level 5 → PHPUnit |
+<img width="1027" height="322" alt="image" src="https://github.com/user-attachments/assets/5ff9e988-45a8-42e7-a967-0c0066ac6a93" />
+
+| `frontend-ci.yml` | `frontend/**` | `npm ci` → `tsc --noEmit` → Karma headless → prod build | 
+<img width="1042" height="362" alt="image" src="https://github.com/user-attachments/assets/32579dbf-1e2d-42b9-8686-3bfed4c30abb" />
+
 
 Failure isolation: because each workflow is path-filtered, a broken frontend
 commit does not run or block the backend checks, and vice versa. Both also
@@ -16,6 +20,7 @@ support `workflow_dispatch` for manual evidence runs.
 ## Combined E2E gate (Module 3)
 
 `integration-e2e.yml` runs on pushes/PRs to `main` and `develop` and on dispatch:
+<img width="1049" height="369" alt="image" src="https://github.com/user-attachments/assets/42c9d9f3-9a9a-416f-8d67-d21e7b421be7" />
 
 1. `docker compose up -d --build` — all three services together.
 2. `pytest ml-service/tests/test_structure.py` — required-file gate.
