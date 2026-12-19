@@ -17,6 +17,8 @@ SSH private keys or a filled `.env`.
 | Security Group ID | *sg-0xxxxxxxxxxxxx* |
 
 ### Security Group inbound rules recorded
+<img width="1019" height="319" alt="image" src="https://github.com/user-attachments/assets/1474ad8f-8270-4c68-8b99-f1f586edbb46" />
+
 
 | Rule | Port | Source |
 |---|---|---|
