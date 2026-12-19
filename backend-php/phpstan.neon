@@ -1,0 +1,9 @@
+parameters:
+    level: 5
+    paths:
+        - src
+        - public
+    # Tests are validated by PHPUnit; analysing them requires PHPUnit classes
+    # from Composer dev dependencies and adds no production-code value.
+    bootstrapFiles:
+        - vendor/autoload.php

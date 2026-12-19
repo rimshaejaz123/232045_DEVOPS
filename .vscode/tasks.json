@@ -1,0 +1,53 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Compose: up -d --build",
+      "type": "shell",
+      "command": "docker compose up -d --build",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Compose: down -v",
+      "type": "shell",
+      "command": "docker compose down -v",
+      "problemMatcher": []
+    },
+    {
+      "label": "E2E: combined gate",
+      "type": "shell",
+      "command": "python scripts/e2e_check.py --timeout 180",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "PHP: composer check",
+      "type": "shell",
+      "command": "composer check",
+      "options": { "cwd": "${workspaceFolder}/backend-php" },
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Angular: npm ci + build",
+      "type": "shell",
+      "command": "npm ci && npm run build -- --configuration production",
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "problemMatcher": []
+    },
+    {
+      "label": "ML: retrain model",
+      "type": "shell",
+      "command": "python ml-service/train_model.py",
+      "problemMatcher": []
+    },
+    {
+      "label": "Ansible: monitoring playbook",
+      "type": "shell",
+      "command": "ansible-playbook -i ansible/inventory.ini ansible/install_monitoring.yml",
+      "options": { "cwd": "${workspaceFolder}/ansible" },
+      "problemMatcher": []
+    }
+  ]
+}

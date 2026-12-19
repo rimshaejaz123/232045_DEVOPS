@@ -1,0 +1,8 @@
+vendor/
+.git/
+.gitignore
+tests/
+storage/*.json
+.phpunit.cache/
+.env
+README.md

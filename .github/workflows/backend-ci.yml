@@ -1,0 +1,51 @@
+name: Backend CI (PHP)
+
+on:
+  push:
+    paths:
+      - 'backend-php/**'
+      - '.github/workflows/backend-ci.yml'
+  pull_request:
+    paths:
+      - 'backend-php/**'
+      - '.github/workflows/backend-ci.yml'
+  workflow_dispatch:
+
+jobs:
+  php-backend:
+    name: PHP lint, PHPStan, PHPUnit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.3 with Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --working-directory=backend-php
+
+      - name: PHP syntax check (php -l)
+        run: find backend-php -type f -name '*.php' -not -path '*/vendor/*' -print0 | xargs -0 -n1 php -l
+
+      - name: Static analysis (PHPStan)
+        working-directory: backend-php
+        run: vendor/bin/phpstan analyse --no-progress
+
+      - name: Unit tests (PHPUnit)
+        working-directory: backend-php
+        run: vendor/bin/phpunit --configuration phpunit.xml
+
+      - name: Archive build artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-ci-artifacts
+          path: |
+            backend-php/phpunit.xml
+            backend-php/phpstan.neon
+          if-no-files-found: warn

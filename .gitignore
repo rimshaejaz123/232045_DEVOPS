@@ -1,0 +1,22 @@
+# Dependencies and build output
+node_modules/
+ml-service/wheels/*.whl
+dist/
+vendor/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.phpunit.cache/
+coverage/
+
+# Local configuration and runtime state
+.env
+backend-php/storage/*.json
+*.log
+
+# Editor / OS files
+.vscode/*.local.json
+.DS_Store
+Thumbs.db

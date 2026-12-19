@@ -1,0 +1,4 @@
+# Local offline wheelhouse for slow networks.
+# Download Linux wheels here with:
+#   python -m pip download --dest ml-service/wheels --only-binary=:all: --python-version 3.11 --implementation cp --abi cp311 --platform manylinux2014_x86_64 -r ml-service/requirements.txt
+# .whl files are gitignored; CI and EC2 use normal PyPI.

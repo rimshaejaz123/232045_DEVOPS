@@ -1,0 +1,87 @@
+name: ${COMPOSE_PROJECT_NAME:-nids}
+
+# Single-command multi-service deployment:
+#   docker compose up -d --build
+services:
+  ml-service:
+    build:
+      context: ./ml-service
+      network: host
+      tags:
+        - "nids-ml-service:v1.0.0"
+        - "nids-ml-service:latest"
+    image: nids-ml-service:latest
+    container_name: nids-ml-service
+    environment:
+      ML_HOST: 0.0.0.0
+      ML_PORT: 5000
+      MODEL_PATH: /app/models/model_bundle.joblib
+    ports:
+      - "${ML_PORT:-5000}:5000"
+    networks:
+      - nids-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:5000/health',timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 15
+      start_period: 25s
+
+  php-api:
+    build:
+      context: ./backend-php
+      network: host
+      tags:
+        - "nids-php-api:v1.0.0"
+        - "nids-php-api:latest"
+    image: nids-php-api:latest
+    container_name: nids-php-api
+    environment:
+      ML_SERVICE_URL: http://ml-service:5000
+      STORAGE_PATH: /app/storage
+      DATASET_PATH: /app/dataset/sample_inputs.csv
+      CORS_ALLOWED_ORIGIN: "${CORS_ALLOWED_ORIGIN:-*}"
+    volumes:
+      - ./dataset:/app/dataset:ro
+      - ./backend-php/storage:/app/storage
+    ports:
+      - "${PHP_PORT:-8080}:8080"
+    networks:
+      - nids-net
+    depends_on:
+      ml-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 15
+      start_period: 15s
+
+  frontend:
+    build:
+      context: ./frontend
+      network: host
+      tags:
+        - "nids-frontend:v1.0.0"
+        - "nids-frontend:latest"
+    image: nids-frontend:latest
+    container_name: nids-frontend
+    ports:
+      - "${FRONTEND_PORT:-4200}:80"
+    networks:
+      - nids-net
+    depends_on:
+      php-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1/"]
+      interval: 15s
+      timeout: 5s
+      retries: 15
+      start_period: 15s
+
+networks:
+  nids-net:
+    driver: bridge
+    name: ${NETWORK_NAME:-nids_net}

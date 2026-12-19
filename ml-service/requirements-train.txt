@@ -1,0 +1,6 @@
+# Extra dependencies needed ONLY to run ml-service/train_model.py.
+# Install alongside the runtime requirements before retraining:
+#   pip install -r ml-service/requirements.txt -r ml-service/requirements-train.txt
+-r requirements.txt
+datasets>=2.19,<6
+pyarrow>=14

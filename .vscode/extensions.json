@@ -1,0 +1,14 @@
+{
+  "recommendations": [
+    "ms-python.python",
+    "ms-python.pytest",
+    "bmewburn.vscode-intelephense-client",
+    "angular.ng-template",
+    "dbaeumer.vscode-eslint",
+    "ms-azuretools.vscode-docker",
+    "redhat.vscode-yaml",
+    "redhat.ansible",
+    "James-Yu.latex-workshop",
+    "eamodio.gitlens"
+  ]
+}

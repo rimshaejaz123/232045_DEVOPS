@@ -1,0 +1,25 @@
+{
+  "files.exclude": {
+    "**/node_modules": true,
+    "**/vendor": true,
+    "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    "**/.phpunit.cache": true,
+    "**/dist": true
+  },
+  "editor.formatOnSave": true,
+  "editor.tabSize": 2,
+  "files.eol": "\n",
+  "[php]": {
+    "editor.tabSize": 4
+  },
+  "[python]": {
+    "editor.tabSize": 4
+  },
+  "python.testing.pytestEnabled": true,
+  "python.testing.pytestArgs": [
+    "ml-service"
+  ],
+  "terminal.integrated.defaultProfile.windows": "PowerShell",
+  "python.terminal.useEnvFile": true
+}

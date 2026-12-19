@@ -1,0 +1,219 @@
+\documentclass[twocolumn,a4paper,10pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{geometry}
+\geometry{left=1.8cm,right=1.8cm,top=2cm,bottom=2cm}
+
+\definecolor{codebg}{gray}{0.95}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true
+}
+
+\title{\textbf{SMOTE-Balanced MLP Intrusion Detection and Prevention\\
+Integrated into a Multi-Service DevOps Pipeline on AWS EC2}}
+
+\author{Rimsha Ejaz\thanks{Roll No. 232045, BSSE-VII-A. Capstone Project, Semester VII, Fall 2026.}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Network intrusion datasets such as UNSW-NB15 are strongly imbalanced across
+attack categories, so classifiers trained without balancing bias toward the
+majority ``Normal'' class and under-detect minority attacks. At the same time,
+research models rarely leave the notebook: they are seldom shipped as
+reproducible, automated, cloud-hosted \emph{prevention} systems. This work
+combines a SMOTE-balanced Multilayer Perceptron (MLP) classifier with a
+production-style multi-service stack. A 23-numeric plus 3-categorical feature
+contract feeds an imputation--scaling--one-hot--SMOTE--MLP pipeline that is
+exported as a single model bundle. A Flask inference microservice returns an
+explicit prevention decision (\texttt{prediction}, \texttt{blocked},
+\texttt{action}); a PHP/Composer API tier orchestrates inference, CORS, sessions
+and result persistence; and an Angular single-page application exposes the
+research and user flows. Independent backend and frontend CI pipelines feed a
+combined end-to-end gate, after which the stack is deployed to AWS EC2 with a
+least-privilege Security Group and configured idempotently with Ansible. The
+paper documents the system architecture and a reproducibility procedure so the
+entire experiment can be rebuilt from one command.
+\end{abstract}
+
+\begin{figure}[t]
+  \centering
+  \begin{lstlisting}
+  Browser (Angular) --HTTP--> PHP REST API --Docker net--> Flask ML service
+        |                         |                            |
+     port 4200                port 8080                     port 5000
+        +----------- compose.yaml: single bridge network "nids_net" ------+
+  \end{lstlisting}
+  \caption{Multi-tier request path. The browser never calls the ML service directly.}
+  \label{fig:arch}
+\end{figure}
+
+\section{Introduction}
+
+Intrusion detection is a canonical imbalanced classification problem. In the
+UNSW-NB15 benchmark~\cite{moustafa2015unsw}, ``Normal'' traffic dominates the
+capture while families such as Worms and Shellcode are exceedingly rare.
+Zoghi and Serpen~\cite{zoghi2021unsw} identify class imbalance and class
+overlap as the two principal defects of the dataset and recommend corrective
+treatment before training. A classifier that ignores this skew obtains a
+deceptively high accuracy while missing the very events a security operator
+cares about.
+
+The second gap is engineering rather than statistical. Published models are
+commonly delivered as standalone notebooks with no automated tests, no
+container packaging, no continuous-integration gate and no public deployment.
+Consequently the reported result cannot be independently reproduced. This
+project addresses both gaps together: it balances the data with SMOTE and
+embeds the resulting model in a CI-gated, containerized, cloud-hosted
+detection \emph{and prevention} service.
+
+The contributions are twofold and are kept distinct:
+\begin{enumerate}
+  \item \textbf{Research contribution:} a SMOTE-balanced MLP multi-class
+        classifier for a six-class UNSW-NB15 subset, coupled with an explicit
+        prevention decision layer.
+  \item \textbf{Systems contribution:} a reproducible multi-service DevOps
+        pipeline (PHP + Python + Angular, Docker Compose, three GitHub Actions
+        workflows, AWS EC2 deployment, idempotent Ansible configuration).
+\end{enumerate}
+
+\section{Related Work}
+
+Moustafa and Slay~\cite{moustafa2015unsw} introduced UNSW-NB15 using IXIA
+PerfectStorm traffic captured as 100\,GB of pcaps and reduced to 49 features
+with Argus and Bro-IDS; the release contains 2,540,044 records with a standard
+partition of 175,341 training and 82,332 testing rows. The official page
+prescribes five citations~\cite{moustafa2015unsw,moustafa2016evaluation,moustafa2017geometric,moustafa2017bigdata,moustafa2017thesis}.
+More et al.~\cite{more2024enhanced} provide an open-access comparison of
+logistic regression, SVM, decision trees and random forests on the same data,
+reporting a best random-forest F1 of 97.80\%. SMOTE-based treatment of
+network-intrusion imbalance is well established~\cite{smotebench}, and
+SMOTE+MLP combinations have been reported on UNSW-NB15 with accuracy around
+79.6\%~\cite{peerj1580}, a fair comparator for the present results.
+
+\section{Data and Preprocessing}
+
+\subsection{Dataset and class scope}
+
+The model is trained through the reformatted Hugging Face mirror
+\texttt{lacg030175/UNSW-NB15} (configuration \texttt{temporal}), which is derived
+from the official CSVs~\cite{unswdataset}. We retain six classes---Normal,
+Generic, Exploits, Fuzzers, DoS and Reconnaissance---and exclude the four
+rare families Analysis, Backdoor, Shellcode and Worms, mirroring the scope of
+the baseline study.
+
+\subsection{Feature contract}
+
+Twenty-three numeric features (e.g., \texttt{dur}, \texttt{rate},
+\texttt{sbytes}, \texttt{sttl}, \texttt{tcprtt}, the \texttt{ct\_*} counters)
+and three categorical features (\texttt{proto}, \texttt{service},
+\texttt{state}) are used. Numeric columns are median-imputed and standard
+scaled; categorical columns are most-frequent-imputed and one-hot encoded with
+\texttt{handle\_unknown='ignore'}.
+
+\subsection{Balancing and model}
+
+SMOTE is placed inside an \texttt{imblearn.Pipeline} with
+\texttt{random\_state=42}. Because the pipeline applies the sampler only during
+\texttt{fit()}, synthetic minority rows never contaminate the test set or the
+inference path---a subtle but important correctness property. The classifier is
+an \texttt{MLPClassifier} with two hidden layers of 128 units, ReLU activation,
+Adam solver, initial learning rate $3\times10^{-4}$, batch size 64,
+\texttt{max\_iter=300} and early stopping. All artefacts (pipeline, class order,
+feature lists and categorical levels) are serialised into
+\texttt{model\_bundle.joblib}.
+
+\section{System Architecture, DevOps Pipeline \& Reproducibility}
+
+\subsection{Multi-tier service design}
+
+Figure~\ref{fig:arch} shows the request path. The browser talks only to the
+PHP REST API; the PHP tier validates input, manages bearer-token sessions,
+persists detection results and forwards feature vectors to the Flask ML
+microservice over a private Docker bridge network named \texttt{nids\_net}.
+Only ports 4200 (Angular), 8080 (PHP) and 5000 (ML) are published to the host;
+inter-tier traffic never leaves the bridge. CORS is configured through the
+\texttt{CORS\_ALLOWED\_ORIGIN} environment variable, and all runtime settings
+live in \texttt{.env} (with \texttt{.env.example} committed as the template).
+
+\subsection{Continuous integration and the E2E gate}
+
+Two independent workflows isolate failures: \texttt{backend-ci.yml} installs
+Composer dependencies, runs \texttt{php -l}, PHPStan (level~5) and PHPUnit;
+\texttt{frontend-ci.yml} runs TypeScript checks, headless Karma unit tests and
+a production Angular build. A third workflow,
+\texttt{integration-e2e.yml}, launches the complete stack with
+\texttt{docker compose up -d --build} and executes a single Python gate that
+asserts: PHP health, ML reachability, catalogue list/detail, register/login/
+identity, a prediction returned through PHP, an explicit prevention decision,
+result verification and Angular UI reachability. Deployment is triggered only
+after this combined gate succeeds, so a red E2E run cannot ship to production.
+
+\subsection{Cloud deployment and configuration management}
+
+The stack is deployed to an Ubuntu EC2 instance protected by a least-privilege
+Security Group: SSH (22) restricted to the maintainer IP, HTTP/HTTPS (80/443)
+and the three application ports. Docker Engine and the Compose plugin are
+installed on the instance, and the repository is started with the same
+single command used locally. Ansible target the three running containers via
+\texttt{ansible\_connection=docker}; \texttt{install\_monitoring.yml} installs
+and verifies \texttt{htop}, \texttt{curl} and \texttt{net-tools} idempotently
+across Alpine and Debian images in one play.
+
+\subsection{Reproducibility procedure}
+
+\begin{lstlisting}
+git clone <repository-url> && cd semester-research-devops
+cp .env.example .env
+docker compose up -d --build        # whole stack, one command
+python scripts/e2e_check.py         # combined verification
+python ml-service/train_model.py    # retrain; regenerates the bundle
+ansible-playbook -i ansible/inventory.ini ansible/install_monitoring.yml
+\end{lstlisting}
+
+The committed \texttt{dataset/sample\_inputs.csv},
+\texttt{ml-service/test\_payload.json} and \texttt{data\_dictionary.md} make the
+feature contract explicit; the full dataset is not committed because of its
+size, and the official download plus DOI are documented instead.
+
+\section{Results and Honest Reporting}
+
+The currently saved model bundle comes from an \emph{interrupted} training run.
+Its metrics are reported as current/interrupted-run values only: accuracy
+0.6990, weighted F1 0.7326 and macro F1 0.6307. These numbers must not be
+presented as final results until \texttt{train\_model.py} is rerun to
+completion; doing so also refreshes the sample files and the bundle so the
+paper, README and deployment stay consistent. The lower accuracy relative to
+the 97.80\% random forest of~\cite{more2024enhanced} is attributable to the
+interrupted optimisation and to the harder six-class, SMOTE-resampled setting.
+
+\section{Conclusion}
+
+A SMOTE-balanced MLP intrusion detection and prevention model was integrated
+into a complete multi-service DevOps pipeline. The design separates the
+research contribution from the systems contribution, enforces quality with
+three GitHub Actions workflows, deploys to AWS EC2 and configures containers
+idempotently with Ansible. The documented procedure makes the experiment
+reproducible from a single command, which is the primary engineering outcome.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

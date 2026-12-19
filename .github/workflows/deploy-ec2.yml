@@ -1,0 +1,51 @@
+name: Deploy to AWS EC2 (E2E-gated)
+
+# Module 3 requirement: deployment is gated by the combined E2E workflow.
+# workflow_run starts this ONLY after "Combined Integration & E2E Quality Gate"
+# completes successfully on the default branch.
+on:
+  workflow_run:
+    workflows: ["Combined Integration & E2E Quality Gate"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: SSH deploy to EC2
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify upstream E2E gate succeeded
+        if: github.event_name == 'workflow_run'
+        run: |
+          echo "E2E gate conclusion: ${{ github.event.workflow_run.conclusion }}"
+          test "${{ github.event.workflow_run.conclusion }}" = "success"
+
+      - name: Set up SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/nids.pem
+          chmod 600 ~/.ssh/nids.pem
+
+      - name: Deploy over SSH
+        env:
+          HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          ssh -i ~/.ssh/nids.pem -o StrictHostKeyChecking=accept-new ubuntu@"$HOST" \
+            'cd ~/semester-research-devops && git pull --ff-only && docker compose up -d --build'
+
+      - name: Verify live public endpoints
+        env:
+          HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          for url in \
+            "http://$HOST:4200/" \
+            "http://$HOST:8080/health" \
+            "http://$HOST:5000/health"; do
+            echo "Checking $url"
+            curl -fsS --retry 10 --retry-delay 5 "$url" >/dev/null
+          done

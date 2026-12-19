@@ -1,0 +1,75 @@
+@if (isDemo) {
+  <div class="banner">Static demonstration - run the PHP + ML stack locally for live inference.</div>
+}
+
+<main>
+  <h1>🚀 Network Attack Classifier <span class="small">— CI/CD Pipeline is Live!</span></h1>
+  <p class="sub">UNSW-NB15 &middot; SMOTE-balanced MLP &middot; Angular → PHP API → Flask inference &middot; prevention gate</p>
+
+  <div class="health">
+    @if (health) {
+      <span class="dot ok"></span>
+      PHP API: {{ health.status }} &middot; ML service: {{ health.ml_service.status || 'unknown' }}
+    } @else {
+      <span class="dot bad"></span>
+      Backend offline — start the stack with <code>docker compose up -d --build</code>
+    }
+  </div>
+
+  <form (ngSubmit)="predict()">
+    <div class="grid">
+      @for (f of numericFields; track f) {
+        <label>{{ f }}
+          <input type="number" step="any" [name]="f" [(ngModel)]="form[f]" required />
+        </label>
+      }
+      @for (c of categoricalFields; track c.name) {
+        <label>{{ c.name }}
+          <input type="text" [name]="c.name" [(ngModel)]="form[c.name]" [attr.list]="'dl-' + c.name" required />
+          <datalist [id]="'dl-' + c.name">
+            @for (o of c.options; track o) { <option [value]="o"></option> }
+          </datalist>
+        </label>
+      }
+    </div>
+    <div class="actions">
+      <button type="submit" [disabled]="loading">{{ loading ? 'Predicting…' : 'Predict & Prevent' }}</button>
+      <button type="button" class="secondary" (click)="loadSample()">Load sample</button>
+    </div>
+  </form>
+
+  <section class="card">
+    <h2>Detection &amp; Prevention Result</h2>
+    @if (result) {
+      <p class="pred">{{ result.prediction }} <span>({{ result.confidence * 100 | number: '1.1-1' }}%)</span></p>
+      <p class="action" [class.blocked]="result.blocked">{{ result.action }}</p>
+      @if (result.result_id) {
+        <p class="muted">Persisted result #{{ result.result_id }} in the PHP API store.</p>
+      }
+      @for (p of result.probabilities | keyvalue; track p.key) {
+        <div class="bar-row">
+          <span>{{ p.key }}</span>
+          <div class="bar"><div [style.width.%]="p.value * 100"></div></div>
+          <span>{{ p.value * 100 | number: '1.1-1' }}%</span>
+        </div>
+      }
+    } @else if (error) {
+      <p class="err">{{ error }}</p>
+    } @else {
+      <p class="muted">Fill the form and press Predict &amp; Prevent. The decision will appear here.</p>
+    }
+  </section>
+
+  <section class="card">
+    <h2>Session &amp; Result Submission</h2>
+    <div class="session">
+      <input type="email" placeholder="student@example.com" [(ngModel)]="email" name="email" />
+      <input type="password" placeholder="password (min 6 chars)" [(ngModel)]="password" name="password" />
+      <button type="button" class="secondary" (click)="register()">Register</button>
+      <button type="button" class="secondary" (click)="login()">Login</button>
+      <button type="button" (click)="submitResult()">Submit result</button>
+    </div>
+    @if (message) { <p class="message">{{ message }}</p> }
+    @if (token) { <p class="muted">Bearer token: {{ token.slice(0, 12) }}…</p> }
+  </section>
+</main>
