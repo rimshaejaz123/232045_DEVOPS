@@ -28,11 +28,17 @@
 
 ### Live endpoints 
 
-- `http://<IP>:8080/health` → <img width="880" height="29" alt="image" src="https://github.com/user-attachments/assets/5d53a36c-9624-4756-9d22-797a6f8ae526" />
+- `http://<IP>:8080/health` →
 
-- `http://<IP>:5000/health` → <img width="725" height="32" alt="image" src="https://github.com/user-attachments/assets/8fec973b-255a-40ed-afe9-95446787feb8" />
+- <img width="880" height="29" alt="image" src="https://github.com/user-attachments/assets/5d53a36c-9624-4756-9d22-797a6f8ae526" />
 
-- `http://<IP>:4200/` → <img width="722" height="88" alt="image" src="https://github.com/user-attachments/assets/4cd82031-2081-435e-b9c3-6b6babc0ec6b" />
+- `http://<IP>:5000/health` →
+
+- <img width="725" height="32" alt="image" src="https://github.com/user-attachments/assets/8fec973b-255a-40ed-afe9-95446787feb8" />
+
+- `http://<IP>:4200/` →
+
+- <img width="722" height="88" alt="image" src="https://github.com/user-attachments/assets/4cd82031-2081-435e-b9c3-6b6babc0ec6b" />
 
 
 
