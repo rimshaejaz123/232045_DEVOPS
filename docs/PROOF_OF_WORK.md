@@ -63,7 +63,7 @@ Also save the raw output to `docs/ansible-output.txt`.
 
 ## Manuscript (Module 5)
 
-- Overleaf project link: https://www.overleaf.com/project/6b27a17625d180768be16e22/share#94dbcfc519039688ded0de2cd7a2fb930e8914b1f42b2ad4
+- Overleaf project link: https://www.overleaf.com/project/6b27a17625d180768be16e22
 - Compiled PDF committed at `paper/Journal_Manuscript.pdf`: [x]
 - Section "System Architecture, DevOps Pipeline & Reproducibility" present: [x]
 - Baseline + five UNSW-required papers in `References`: [x]
