@@ -33,14 +33,15 @@ list → catalogue detail → register → login/identity → prediction via PHP
 prevention decision (`blocked` + `action`) → result verification → result list →
 Angular UI reachability.
 
-Evidence: *paste green run URL for `integration-e2e.yml`*.
+Evidence: 
 
 ## Deployment gate
 
 `deploy-ec2.yml` listens for the E2E workflow's successful completion on
 `main` and SSH-deploys to EC2, then curls all three live endpoints.
 
-Evidence: *paste green run URL for `deploy-ec2.yml`*.
+Evidence: <img width="1026" height="252" alt="image" src="https://github.com/user-attachments/assets/9bf3ec6c-f541-4664-92f6-f13e65c6d525" />
+
 
 ## Local reproduction of the evidence
 
