@@ -1,6 +1,6 @@
 ---
 # Idempotent, container-wide monitoring package installation.
-# Run:  ansible-playbook -i inventory.ini install_monitoring.yml
+# Run: ansible-playbook -i inventory.ini install_monitoring.yml
 - name: Install and verify standard monitoring tools in every container
   hosts: app_containers
   gather_facts: false
@@ -30,7 +30,7 @@
       changed_when: monitoring_install.rc == 0
 
     - name: Verify htop, curl and network diagnostics are installed
-      ansible.builtin.raw: >-
+      ansible.builtin.raw: |
         set -e
         htop --version | head -n 1
         curl --version | head -n 1
@@ -40,4 +40,4 @@
 
     - name: Report verified versions
       ansible.builtin.debug:
-        msg: "{{ inventory_hostname }}: {{ monitoring_verify.stdout | trim | replace('\\n', ' | ') }}"
+        msg: "{{ inventory_hostname }}: {{ monitoring_verify.stdout | trim | replace('\n', ' | ') }}"
