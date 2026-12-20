@@ -61,9 +61,10 @@ Command:
 ```bash
 ansible-galaxy collection install community.docker
 ansible-playbook -i ansible/inventory.ini ansible/install_monitoring.yml
+```
 <img width="1366" height="695" alt="image" src="https://github.com/user-attachments/assets/138604ec-9d30-40bd-9617-dc2f67982c77" />
 
-```
+
 <img width="1356" height="722" alt="image" src="https://github.com/user-attachments/assets/f6413432-e5ce-412d-bc77-edf94be4d4cd" />
 
 <img width="1047" height="202" alt="image" src="https://github.com/user-attachments/assets/4bf27381-0761-4f15-962e-ac760922b212" />
