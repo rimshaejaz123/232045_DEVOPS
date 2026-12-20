@@ -20,22 +20,24 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Verify upstream E2E gate succeeded
-        if: github.event_name == 'workflow_run'
+        if: ${{ github.event_name == 'workflow_run' }}
         run: |
           echo "E2E gate conclusion: ${{ github.event.workflow_run.conclusion }}"
           test "${{ github.event.workflow_run.conclusion }}" = "success"
 
       - name: Set up SSH key
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
         run: |
           mkdir -p ~/.ssh
-          echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/nids.pem
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/nids.pem
           chmod 600 ~/.ssh/nids.pem
 
       - name: Deploy over SSH
         env:
           HOST: ${{ secrets.EC2_HOST }}
         run: |
-          ssh -i ~/.ssh/nids.pem -o StrictHostKeyChecking=accept-new ubuntu@"$HOST" \
+          ssh -i ~/.ssh/nids.pem -o ConnectTimeout=15 -o StrictHostKeyChecking=accept-new ubuntu@"$HOST" \
             'cd ~/semester-research-devops && git pull --ff-only && docker compose up -d --build'
 
       - name: Verify live public endpoints
@@ -47,5 +49,5 @@ jobs:
             "http://$HOST:8080/health" \
             "http://$HOST:5000/health"; do
             echo "Checking $url"
-            curl -fsS --retry 10 --retry-delay 5 "$url" >/dev/null
+            curl -fsS --max-time 10 --retry 10 --retry-delay 5 "$url" >/dev/null
           done
