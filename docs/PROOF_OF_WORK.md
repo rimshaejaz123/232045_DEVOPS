@@ -14,7 +14,8 @@
 | Security Group ID |sg-0ed0574ed4cf696be |
 
 ### Security Group inbound rules recorded
-<img width="1019" height="319" alt="image" src="https://github.com/user-attachments/assets/1474ad8f-8270-4c68-8b99-f1f586edbb46" />
+<img width="1096" height="401" alt="image" src="https://github.com/user-attachments/assets/cf195c5f-b6f2-43a2-bf91-f128282474a1" />
+
 
 
 | Rule | Port | Source |
@@ -29,6 +30,7 @@
 ### Live endpoints 
 
 - `http://<IP>:8080/health` →
+<img width="519" height="311" alt="image" src="https://github.com/user-attachments/assets/0dd7efea-5fbb-4f2e-9da5-a40129e2e342" />
 
 - <img width="880" height="29" alt="image" src="https://github.com/user-attachments/assets/5d53a36c-9624-4756-9d22-797a6f8ae526" />
 
@@ -36,7 +38,13 @@
 
 - <img width="725" height="32" alt="image" src="https://github.com/user-attachments/assets/8fec973b-255a-40ed-afe9-95446787feb8" />
 
+- <img width="537" height="223" alt="image" src="https://github.com/user-attachments/assets/0fd51054-d03b-4df8-9201-f60db635d241" />
+
+
 - `http://<IP>:4200/` →
+
+- <img width="1025" height="701" alt="image" src="https://github.com/user-attachments/assets/2706b83a-acfb-4f10-b6f3-e0d038ed9c20" />
+
 
 - <img width="722" height="88" alt="image" src="https://github.com/user-attachments/assets/4cd82031-2081-435e-b9c3-6b6babc0ec6b" />
 
