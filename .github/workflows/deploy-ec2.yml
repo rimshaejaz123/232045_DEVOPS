@@ -37,17 +37,19 @@ jobs:
         env:
           HOST: ${{ secrets.EC2_HOST }}
         run: |
-          ssh -i ~/.ssh/nids.pem -o ConnectTimeout=15 -o StrictHostKeyChecking=accept-new ubuntu@"$HOST" \
+          CLEAN_HOST="$(printf '%s' "$HOST" | tr -d '[:space:]')"
+          ssh -i ~/.ssh/nids.pem -o ConnectTimeout=15 -o StrictHostKeyChecking=accept-new ubuntu@"$CLEAN_HOST" \
             'cd ~/semester-research-devops && git pull --ff-only && docker compose up -d --build'
 
       - name: Verify live public endpoints
         env:
           HOST: ${{ secrets.EC2_HOST }}
         run: |
+          CLEAN_HOST="$(printf '%s' "$HOST" | tr -d '[:space:]')"
           for url in \
-            "http://$HOST:4200/" \
-            "http://$HOST:8080/health" \
-            "http://$HOST:5000/health"; do
+            "http://$CLEAN_HOST:4200/" \
+            "http://$CLEAN_HOST:8080/health" \
+            "http://$CLEAN_HOST:5000/health"; do
             echo "Checking $url"
-            curl -fsS --max-time 10 --retry 10 --retry-delay 5 "$url" >/dev/null
+            curl -fsS --max-time 10 --retry 3 --retry-delay 5 "$url" >/dev/null
           done
