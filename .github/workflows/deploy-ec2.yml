@@ -41,15 +41,12 @@ jobs:
           ssh -i ~/.ssh/nids.pem -o ConnectTimeout=15 -o StrictHostKeyChecking=accept-new ubuntu@"$CLEAN_HOST" \
             'cd ~/semester-research-devops && git pull --ff-only && docker compose up -d --build'
 
-      - name: Verify live public endpoints
+      - name: Verify live endpoints over SSH
         env:
           HOST: ${{ secrets.EC2_HOST }}
         run: |
           CLEAN_HOST="$(printf '%s' "$HOST" | tr -d '[:space:]')"
-          for url in \
-            "http://$CLEAN_HOST:4200/" \
-            "http://$CLEAN_HOST:8080/health" \
-            "http://$CLEAN_HOST:5000/health"; do
-            echo "Checking $url"
-            curl -fsS --max-time 10 --retry 3 --retry-delay 5 "$url" >/dev/null
-          done
+          ssh -i ~/.ssh/nids.pem -o ConnectTimeout=15 -o StrictHostKeyChecking=accept-new ubuntu@"$CLEAN_HOST" \
+            'curl -fsS --max-time 5 http://127.0.0.1:4200/ >/dev/null &&
+             curl -fsS --max-time 5 http://127.0.0.1:8080/health >/dev/null &&
+             curl -fsS --max-time 5 http://127.0.0.1:5000/health >/dev/null'
