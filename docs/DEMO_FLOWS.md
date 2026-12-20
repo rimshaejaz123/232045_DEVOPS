@@ -15,10 +15,14 @@ All flows pass through the PHP REST API; the browser never calls Flask directly.
 6. UI renders the class, per-class probability bars and either
    **Traffic Allowed** (green) or **Traffic Blocked (Prevention Triggered: …)**
    (red).
+   <img width="1365" height="689" alt="image" src="https://github.com/user-attachments/assets/58e83add-d5b7-4c63-b5b9-63af5f32176d" />
+
 
 **Expected sample result (from the committed interrupted-run bundle):** class
 `Fuzzers`, blocked = true, action = `Traffic Blocked (Prevention Triggered: Fuzzers)`.
 Retraining may change this.
+<img width="1037" height="517" alt="image" src="https://github.com/user-attachments/assets/95283956-ae3c-4a53-976d-ca718e9496fc" />
+
 
 ## Flow B — User / session flow
 
