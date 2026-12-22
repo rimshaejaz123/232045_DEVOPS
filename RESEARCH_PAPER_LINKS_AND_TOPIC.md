@@ -193,25 +193,7 @@ resolves to before stating the evaluation size.
 
 ---
 
-## 7. Ready-to-paste README section
 
-```markdown
-## 1. Research Contribution & Dataset
-**Title:** SMOTE-Balanced MLP Intrusion Detection and Prevention System Integrated into a
-Multi-Service DevOps Pipeline on AWS EC2
-**Problem:** UNSW-NB15 is heavily imbalanced across attack categories, and standalone ML
-notebooks rarely ship as reproducible, automated, cloud-hosted prevention systems.
-**Baseline:** N. Moustafa and J. Slay, "UNSW-NB15: A Comprehensive Data Set for Network
-Intrusion Detection Systems," MilCIS 2015, doi:10.1109/MilCIS.2015.7348942.
-**Dataset:** Official UNSW-NB15 page (2,540,044 records; 175,341 train / 82,332 test;
-49 features). Locally loaded via lacg030175/UNSW-NB15 (temporal) using 23 numeric + 3
-categorical features and 6 classes (Normal, Generic, Exploits, Fuzzers, DoS,
-Reconnaissance).
-**Method:** median imputation + standard scaling + one-hot encoding → SMOTE (training only)
-→ MLPClassifier(128,128, relu, adam), exported as model_bundle.joblib. The inference API
-adds a prevention gate returning prediction, blocked, and action.
-**Why SMOTE:** Zoghi & Serpen (arXiv:2101.05067) identify class imbalance and overlap as the
-two main defects of UNSW-NB15. ML context: More et al., Algorithms 2024, 17(2), 64.
 **Current metrics (interrupted run — not final):** accuracy 0.6990, weighted F1 0.7326,
 macro F1 0.6307. Retrain cleanly before publication.
 ```
